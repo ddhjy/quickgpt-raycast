@@ -27,6 +27,11 @@ subprompts: [
       const key = promptMapNodeKey(leaf.filePath!, leaf.sourceIndexPath ?? []);
       expect(key).toBe(`${file}#0.1`);
       expect(findPromptMapNode(model, key)?.title).toBe("B");
+
+      const folder = library.roots[0];
+      const folderKey = promptMapNodeKey(folder.filePath!, folder.sourceIndexPath ?? []);
+      expect(folderKey).toBe(`${file}#0`);
+      expect(findPromptMapNode(model, folderKey)?.children).toHaveLength(2);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

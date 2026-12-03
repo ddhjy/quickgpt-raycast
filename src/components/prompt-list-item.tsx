@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useSyncExternalStore } from "react";
 import { List, ActionPanel, Icon, Action, Color, Image, useNavigation } from "@raycast/api";
 import type { PromptProps } from "../managers/prompt-manager";
 import {
+  canOpenInPromptMap,
   createRemoveTempDirAction,
   editPromptInEditor,
   generatePromptActions,
   getEditActionTitle,
+  openPromptInPromptMap,
 } from "./prompt-actions";
 import { getPlaceholderPreviews, type PromptPreviews } from "../utils/placeholder-previews";
 import { findUsedOptionPlaceholders } from "../utils/option-placeholder-utils";
@@ -136,6 +138,14 @@ export function PromptListItem({
               shortcut={{ modifiers: ["cmd"], key: "e" }}
               icon={Icon.Pencil}
               onAction={() => editPromptInEditor(prompt)}
+            />
+          )}
+          {canOpenInPromptMap(prompt) && (
+            <Action
+              title="Open in Prompt Map"
+              icon={Icon.Network}
+              shortcut={{ modifiers: ["cmd", "shift"], key: "m" }}
+              onAction={() => openPromptInPromptMap(prompt)}
             />
           )}
           {prompt.isTemporary &&

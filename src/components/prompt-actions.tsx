@@ -93,6 +93,17 @@ export async function editPromptInEditor(prompt: PromptProps): Promise<void> {
   }
 }
 
+/** Settings prompts are not part of the library Prompt Map shows. */
+export function canOpenInPromptMap(prompt: PromptProps): boolean {
+  return !!prompt.filePath && !promptManager.isSystemPromptFile(prompt.filePath);
+}
+
+/** Opens Prompt Map with the prompt (or folder) selected. */
+export async function openPromptInPromptMap(prompt: PromptProps): Promise<void> {
+  if (!prompt.filePath) return;
+  await showPromptMap(promptMapNodeKey(prompt.filePath, prompt.sourceIndexPath ?? []));
+}
+
 /** Unlists a temporary directory, restoring it when the prompt reload fails. */
 export function createRemoveTempDirAction(
   tempDirSourcePath: string,
@@ -418,17 +429,13 @@ export function generatePromptActions(
     {
       name: "openInPromptMap",
       displayName: "Open in Prompt Map",
-      // Settings prompts are not part of the library Prompt Map shows.
-      condition: !!prompt.filePath && !promptManager.isSystemPromptFile(prompt.filePath),
+      condition: canOpenInPromptMap(prompt),
       action: (
         <Action
           title="Open in Prompt Map"
           icon={Icon.Network}
           shortcut={{ modifiers: ["cmd", "shift"], key: "m" }}
-          onAction={wrapActionHandler(async () => {
-            if (!prompt.filePath) return;
-            await showPromptMap(promptMapNodeKey(prompt.filePath, prompt.sourceIndexPath ?? []));
-          }, "openInPromptMap")}
+          onAction={wrapActionHandler(() => openPromptInPromptMap(prompt), "openInPromptMap")}
         />
       ),
     },
